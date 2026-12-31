@@ -144,8 +144,20 @@ $('grapes').innerHTML=Array.from({length:12},(_,k)=>{const a=(k+1)*Math.PI/6,x=2
 return `<g class="g" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="33" fill="none" stroke="#7a3a5c" stroke-width="2" stroke-dasharray="4 5"/><g class="full"><circle r="36" fill="url(#gr)"/><ellipse cx="-13" cy="-16" rx="8" ry="5" fill="#fff" opacity=".6" transform="rotate(-35 -13 -16)"/></g><text class="n" y="7">${k+1}</text></g>`}).join('');
 $('mb').append(document.querySelector('#bell svg').cloneNode(true));
 const R=[...document.querySelectorAll('.ring')],G=[...document.querySelectorAll('.g')];
-function ring(){if(!ac||ac.state!=='running')return;const t=ac.currentTime;
-[[1,.35,2.8],[2,.2,2],[2.4,.14,1.6],[3,.1,1.1],[4.2,.06,.7]].forEach(([m,v,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=262*m;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)})}
+// Tower bell: tuned partials [ratio, level, seconds], a clapper thud, then echo and stone reverb
+const BELL=[[.5,.5,7],[1,.55,5],[1.2,.42,4],[1.5,.2,2.8],[2,.5,2.6],[2.52,.16,1.6],[3,.2,1.3],[4.05,.13,.8],[5.4,.07,.45]],NOTE=156;
+function tower(c){const inn=c.createGain(),out=c.createGain(),lim=c.createDynamicsCompressor(),L=Math.floor(c.sampleRate*3.2),ir=c.createBuffer(2,L,c.sampleRate);
+for(let h=0;h<2;h++){const d=ir.getChannelData(h);let y=0;for(let i=0;i<L;i++){const u=i/L;y+=(Math.random()*2-1-y)*(.45-.35*u);d[i]=y*(1-u)**3}}
+const rev=c.createConvolver(),wet=c.createGain(),del=c.createDelay(1),fb=c.createGain(),lp=c.createBiquadFilter(),ech=c.createGain();
+rev.buffer=ir;wet.gain.value=.55;del.delayTime.value=.42;fb.gain.value=.3;lp.type='lowpass';lp.frequency.value=1100;ech.gain.value=.4;
+inn.connect(out);inn.connect(rev).connect(wet).connect(out);inn.connect(del).connect(lp).connect(ech).connect(out);lp.connect(fb).connect(del);ech.connect(rev);
+out.gain.value=.5;lim.threshold.value=-10;lim.ratio.value=12;lim.attack.value=.004;lim.release.value=.3;out.connect(lim).connect(c.destination);return inn}
+function strike(c,bus,t){for(const [m,v,d] of BELL)for(const w of [-.6,.6]){const o=c.createOscillator(),g=c.createGain();o.frequency.value=NOTE*m+w*Math.min(m,2);
+g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v/2,t+(m<1?.05:.006));g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(bus);o.start(t);o.stop(t+d+.05)}
+const n=Math.floor(c.sampleRate*.09),b=c.createBuffer(1,n,c.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*(1-i/n)**4;
+const k=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();k.buffer=b;f.type='bandpass';f.frequency.value=900;f.Q.value=.7;g.gain.value=.6;k.connect(f).connect(g).connect(bus);k.start(t)}
+let bus;
+function ring(){if(!ac||ac.state!=='running')return;bus=bus||tower(ac);strike(ac,bus,ac.currentTime+.01)}
 function swing(){for(const b of R){b.classList.remove('swing');void b.offsetWidth;b.classList.add('swing')}}
 function when(){const d=new Date(at);$('when').textContent='First chime on your clock: '+d.toLocaleString([],{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}
 function show(big,sub,word){const k=big+sub;if(k===key)return;key=k;$('big').textContent=big;$('big').className=word?'word':'';$('sub').textContent=sub}
