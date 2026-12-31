@@ -36,7 +36,16 @@ h1{font-size:clamp(34px,5vw,52px)}
 .g.gone .full{opacity:0;transform:scale(.3)}
 .g .n{fill:#33450d;font:700 19px Figtree,system-ui,sans-serif;text-anchor:middle}
 .g.gone .n{fill:var(--ink)}
-@media(max-width:640px){.top{grid-template-columns:minmax(0,1fr)}.dial{order:-1;width:min(100%,56vh)}}
+@media(max-width:640px){.top{grid-template-columns:minmax(0,1fr)}#stage{order:-1}.dial{width:min(100%,56vh)}}
+#out,#mb{display:none}
+#stage.full{position:fixed;inset:0;z-index:9;background:var(--bg);display:grid;place-items:center}
+#stage.full .dial{width:min(98vw,98vh);width:min(98vw,98dvh)}
+#stage.full #out{display:grid;place-items:center;position:absolute;z-index:1;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));width:48px;padding:0;background:var(--deep)}
+#stage.full #mb{display:block;width:23cqw;min-height:0;margin:0 auto 1cqw;padding:0;border:0;border-radius:12px}
+#mb svg{display:block;width:100%;height:auto;overflow:visible}
+#stage.full .mid{inset:20%}
+#stage.full #sub{margin-top:1cqw}
+#stage.full #big.word{font-size:9cqw}
 </style>
 <main>
 <section class="band"><div class="in top">
@@ -48,18 +57,18 @@ h1{font-size:clamp(34px,5vw,52px)}
 <select id="zone"></select>
 <div class="row">
 <button id="try">Practice round</button>
-<button id="fs" hidden>Full screen</button>
+<button id="fs">Full screen</button>
 </div>
 </div>
 <p id="when"></p>
 </div>
-<div class="dial">
+<div id="stage"><button id="out" aria-label="Exit full screen"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button><div class="dial">
 <svg viewBox="0 0 400 400" role="img" aria-label="Clock face made of twelve grapes">
 <defs><radialGradient id="gr" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#e3f28c"/><stop offset=".55" stop-color="#b9d94a"/><stop offset="1" stop-color="#7da32b"/></radialGradient></defs>
 <circle cx="200" cy="200" r="198" fill="#2a061b"/><circle cx="200" cy="200" r="112" fill="#3b0a26"/>
 <g id="grapes"></g></svg>
-<div class="mid"><div id="big"></div><div id="sub"></div></div>
-</div>
+<div class="mid"><button id="mb" class="ring" aria-pressed="false" aria-label="Midnight bell sound"></button><div id="big"></div><div id="sub"></div></div>
+</div></div>
 <div id="live" aria-live="assertive" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
 </div></section>
 
@@ -74,30 +83,30 @@ h1{font-size:clamp(34px,5vw,52px)}
 .bod,.clap{transform-origin:100px 26px}
 .bod{animation:nudge 3s ease-in-out infinite}
 .metal{fill:#8f2a54;transition:fill .4s}.lite{fill:#b34a73;transition:fill .4s}
-.wave{fill:none;stroke:#2a061b;stroke-width:7;stroke-linecap:round;opacity:0;transition:opacity .3s}
-#bell[aria-pressed=true] .metal{fill:#ffd34d}#bell[aria-pressed=true] .lite{fill:#ffedab}
-#bell[aria-pressed=true] .wave{opacity:1}
-#bell[aria-pressed=true] .bod{animation:none}
-#bell.swing .bod{animation:swing 2.4s ease-out!important}
-#bell.swing .clap{animation:clap 2.4s ease-out}
-#bell.swing .wave{animation:wave .6s ease-out 3}
-#bell.swing .wave.far{animation-delay:.15s}
+.wave{fill:none;stroke:currentColor;stroke-width:7;stroke-linecap:round;opacity:0;transition:opacity .3s}
+.ring[aria-pressed=true] .metal{fill:#ffd34d}.ring[aria-pressed=true] .lite{fill:#ffedab}
+.ring[aria-pressed=true] .wave{opacity:1}
+.ring[aria-pressed=true] .bod{animation:none}
+.ring.swing .bod{animation:swing 2.4s ease-out!important}
+.ring.swing .clap{animation:clap 2.4s ease-out}
+.ring.swing .wave{animation:wave .6s ease-out 3}
+.ring.swing .wave.far{animation-delay:.15s}
 @keyframes nudge{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(7deg)}84%{transform:rotate(-6deg)}92%{transform:rotate(3deg)}}
 @keyframes swing{0%{transform:rotate(0)}12%{transform:rotate(26deg)}30%{transform:rotate(-22deg)}48%{transform:rotate(15deg)}66%{transform:rotate(-9deg)}84%{transform:rotate(4deg)}100%{transform:rotate(0)}}
 @keyframes clap{0%{transform:rotate(0)}18%{transform:rotate(-14deg)}36%{transform:rotate(13deg)}54%{transform:rotate(-9deg)}72%{transform:rotate(5deg)}100%{transform:rotate(0)}}
 @keyframes wave{0%{opacity:0}40%{opacity:1}100%{opacity:.2}}
-@media (prefers-reduced-motion:reduce){#bell.swing .bod{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.ring.swing .bod{animation:none!important}}
 @media(max-width:560px){#bell{flex-direction:column;text-align:center}#bell span{flex:none;width:100%}}
 </style>
 <section class="ringer">
-<button id="bell" aria-pressed="false" aria-label="Midnight bell sound">
+<button id="bell" class="ring" aria-pressed="false" aria-label="Midnight bell sound">
 <svg viewBox="0 0 200 200" aria-hidden="true">
 <path class="wave" d="M28 72q-14 34 0 68M172 72q14 34 0 68"/><path class="wave far" d="M8 58q-22 48 0 96M192 58q22 48 0 96"/>
-<g class="bod"><g class="clap"><path d="M100 90v72" stroke="#2a061b" stroke-width="6"/><circle cx="100" cy="170" r="15" fill="#2a061b"/></g>
-<circle cx="100" cy="26" r="12" fill="none" stroke="#2a061b" stroke-width="8"/>
+<g class="bod"><g class="clap"><path d="M100 90v72" stroke="currentColor" stroke-width="6"/><circle cx="100" cy="170" r="15" fill="currentColor"/></g>
+<circle cx="100" cy="26" r="12" fill="none" stroke="currentColor" stroke-width="8"/>
 <path class="metal" d="M100 36c-32 0-46 24-48 56-2 30-6 42-20 54-4 4-2 10 4 10h128c6 0 8-6 4-10-14-12-18-24-20-54-2-32-16-56-48-56z"/>
 <path class="lite" d="M84 48c-14 8-19 26-20 48-1 18-3 30-8 40h16c4-12 5-24 6-40 1-22 4-36 14-48-3-1-6-1-8 0z"/>
-<path d="M44 136h112" stroke="#2a061b" stroke-width="5" opacity=".35"/></g></svg>
+<path d="M44 136h112" stroke="currentColor" stroke-width="5" opacity=".35"/></g></svg>
 <span><b id="bt">Turn on the bell</b><i id="bs">Tap it now so you hear all 12 chimes at midnight.</i></span>
 </button></section>
 
@@ -133,10 +142,11 @@ const GAP=3000;let at=Z[0][1],trial=0,last=0,key='',ac;
 $('zone').innerHTML=Z.map((z,i)=>`<option value="${i}">${z[0]}</option>`).join('');
 $('grapes').innerHTML=Array.from({length:12},(_,k)=>{const a=(k+1)*Math.PI/6,x=200+155*Math.sin(a),y=200-155*Math.cos(a);
 return `<g class="g" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="33" fill="none" stroke="#7a3a5c" stroke-width="2" stroke-dasharray="4 5"/><g class="full"><circle r="36" fill="url(#gr)"/><ellipse cx="-13" cy="-16" rx="8" ry="5" fill="#fff" opacity=".6" transform="rotate(-35 -13 -16)"/></g><text class="n" y="7">${k+1}</text></g>`}).join('');
-const G=[...document.querySelectorAll('.g')];
+$('mb').append(document.querySelector('#bell svg').cloneNode(true));
+const R=[...document.querySelectorAll('.ring')],G=[...document.querySelectorAll('.g')];
 function ring(){if(!ac||ac.state!=='running')return;const t=ac.currentTime;
 [[1,.35,2.8],[2,.2,2],[2.4,.14,1.6],[3,.1,1.1],[4.2,.06,.7]].forEach(([m,v,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=262*m;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)})}
-function swing(){const b=$('bell');b.classList.remove('swing');void b.offsetWidth;b.classList.add('swing')}
+function swing(){for(const b of R){b.classList.remove('swing');void b.offsetWidth;b.classList.add('swing')}}
 function when(){const d=new Date(at);$('when').textContent='First chime on your clock: '+d.toLocaleString([],{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}
 function show(big,sub,word){const k=big+sub;if(k===key)return;key=k;$('big').textContent=big;$('big').className=word?'word':'';$('sub').textContent=sub}
 function tick(){const now=Date.now();
@@ -153,11 +163,18 @@ $('zone').onchange=e=>{at=Z[e.target.value][1];trial=0;const n=at-Date.now();las
 try{const s=localStorage.getItem('zone');if(Z[s]){$('zone').value=s;at=Z[s][1]}}catch{}
 if(at<Date.now())last=Math.min(12,Math.floor((Date.now()-at)/GAP)+1);
 async function sound(on){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();await(on?ac.resume():ac.suspend());try{if(on)await navigator.wakeLock?.request('screen')}catch{}}catch{}
-const y=ac?.state==='running';$('bell').setAttribute('aria-pressed',y);$('bt').textContent=y?'The bell is on':'Turn on the bell';
+const y=ac?.state==='running';R.forEach(b=>b.setAttribute('aria-pressed',y));$('bt').textContent=y?'The bell is on':'Turn on the bell';
 $('bs').textContent=y?'Keep this page open and your volume up. Tap again to turn it off.':on?'Your browser blocked the sound. Tap the bell to try again.':'Tap it now so you hear all 12 chimes at midnight.'}
-$('bell').onclick=async()=>{const on=$('bell').getAttribute('aria-pressed')!=='true';await sound(on);if(on&&ac?.state==='running'){ring();swing()}else $('bell').classList.remove('swing')};
+const tap=async()=>{const on=$('bell').getAttribute('aria-pressed')!=='true';await sound(on);if(on&&ac?.state==='running'){ring();swing()}else R.forEach(b=>b.classList.remove('swing'))};
+R.forEach(b=>b.onclick=tap);
 $('try').onclick=()=>{if(trial){trial=0;const n=at-Date.now();last=n>0?0:12}else{trial=Date.now()+5000;last=0;sound(true)}tick()};
-if(document.fullscreenEnabled){$('fs').hidden=false;$('fs').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{$('fs').hidden=true})}}
+const isFull=()=>$('stage').classList.contains('full');
+function full(on){if(on===isFull())return;$('stage').classList.toggle('full',on);document.body.style.overflow=on?'hidden':'';
+document.querySelectorAll('.top>div:first-child,.ringer,.low,.warn').forEach(e=>e.inert=on);$(on?'out':'fs').focus({preventScroll:true});
+if(on)document.documentElement.requestFullscreen?.().catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+$('fs').onclick=()=>full(true);$('out').onclick=()=>full(false);
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)full(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')full(false)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if($('bell').getAttribute('aria-pressed')==='true')sound(true);tick()}});
 when();tick();setInterval(tick,100);
 }
