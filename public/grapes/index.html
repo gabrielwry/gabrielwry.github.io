@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Twelve grapes countdown</title>
+<meta name="claude:search" content="A live New Year's Eve countdown for the twelve grapes tradition (las doce uvas). Twelve green grapes form a clock face; at midnight a bell chimes twelve times and one grape disappears per chime. Visitors pick whose midnight to follow, turn on bells and run a practice round. Deep wine background with glowing green grapes.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Limelight&family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#3b0a26;--deep:#2a061b;--ink:#fff3ec;--grape:#b9d94a;--pink:#ff7d9c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:dark;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Limelight,Georgia,serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.in{max-width:1080px;margin:auto}
+button,select{font:600 16px Figtree,system-ui,sans-serif;min-height:48px;border-radius:24px;padding:0 20px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+select{background:var(--deep);max-width:100%}
+:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px 48px;align-items:center}
+h1{font-size:clamp(34px,5vw,52px)}
+.top p{margin:14px 0 0;max-width:42ch}
+.ctl{display:grid;gap:12px;margin-top:22px;justify-items:start}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+#bell[aria-pressed=true]{background:var(--grape);border-color:var(--grape);color:#23300a}
+.dial{position:relative;container-type:inline-size;width:min(100%,560px,78vh);aspect-ratio:1;margin:auto}
+.dial svg{display:block;width:100%;height:100%}
+.mid{position:absolute;inset:21%;display:grid;place-content:center;text-align:center}
+#big{font:700 12cqw/1 Figtree,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#big.word{font:400 13cqw/1 Limelight,Georgia,serif}
+#sub{font-size:max(14px,3.6cqw);line-height:1.3;margin-top:8px}
+.g .full{transition:opacity .5s,transform .5s;transform-box:fill-box;transform-origin:center}
+.g.gone .full{opacity:0;transform:scale(.3)}
+.g .n{fill:#33450d;font:700 19px Figtree,system-ui,sans-serif;text-anchor:middle}
+.g.gone .n{fill:var(--ink)}
+@media(max-width:640px){.top{grid-template-columns:minmax(0,1fr)}.dial{order:-1;width:min(100%,56vh)}}
+</style>
+<main>
+<section class="band"><div class="in top">
+<div>
+<h1>Twelve grapes at midnight</h1>
+<p>Get 12 grapes ready. At midnight the bell rings 12 times, 3 seconds apart. Eat one grape per chime and make a wish on each.</p>
+<div class="ctl">
+<label for="zone">Follow midnight in</label>
+<select id="zone"></select>
+<div class="row">
+<button id="bell" aria-pressed="false">Turn on bells</button>
+<button id="try">Practice round</button>
+<button id="fs" hidden>Full screen</button>
+</div>
+</div>
+<p id="when"></p>
+</div>
+<div class="dial">
+<svg viewBox="0 0 400 400" role="img" aria-label="Clock face made of twelve grapes">
+<defs><radialGradient id="gr" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#e3f28c"/><stop offset=".55" stop-color="#b9d94a"/><stop offset="1" stop-color="#7da32b"/></radialGradient></defs>
+<circle cx="200" cy="200" r="198" fill="#2a061b"/><circle cx="200" cy="200" r="112" fill="#3b0a26"/>
+<g id="grapes"></g></svg>
+<div class="mid"><div id="big"></div><div id="sub"></div></div>
+</div>
+<div id="live" aria-live="assertive" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
+</div></section>
+
+<style>
+.low{background:var(--grape);color:#23300a}
+.low h2{font-size:clamp(28px,4vw,40px);margin-bottom:18px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:20px 36px}
+.cols b{display:block;font-size:20px;line-height:1.25;margin-bottom:4px}
+.warn{background:var(--deep)}
+.warn p{margin:0;max-width:68ch}.warn b{color:var(--pink)}
+</style>
+<section class="band low"><div class="in"><h2>Before the bells</h2>
+<div class="cols">
+<div><b>Pick small, seedless grapes</b>Twelve per person, washed, stems off, in a cup you can reach.</div>
+<div><b>Turn on bells early</b>Tap the button above, turn your volume up and keep this page open with the screen on.</div>
+<div><b>Practice once</b>The practice round gives you 5 seconds, then all 12 chimes in about 36 seconds.</div>
+<div><b>Know the story</b>Las doce uvas is a Spanish tradition: one grape for luck in each month of the new year.</div>
+</div></div></section>
+<section class="band warn"><div class="in"><p><b>Whole grapes are a choking risk.</b> Cut them lengthwise into quarters for young children, and sit with them while they eat. Anyone who has trouble swallowing should skip the race. Chew and swallow each one before the next; finishing late still counts.</p></div></section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),Z=[
+['New York, Toronto, Miami',Date.UTC(2027,0,1,5)],
+['My own time zone',+new Date(2027,0,1)],
+['London, Lisbon',Date.UTC(2027,0,1,0)],
+['São Paulo, Buenos Aires',Date.UTC(2027,0,1,3)],
+['San Juan, Santo Domingo',Date.UTC(2027,0,1,4)],
+['Chicago, Mexico City',Date.UTC(2027,0,1,6)],
+['Denver',Date.UTC(2027,0,1,7)],
+['Los Angeles, Tijuana',Date.UTC(2027,0,1,8)]];
+const GAP=3000;let at=Z[0][1],trial=0,last=0,key='',ac;
+$('zone').innerHTML=Z.map((z,i)=>`<option value="${i}">${z[0]}</option>`).join('');
+$('grapes').innerHTML=Array.from({length:12},(_,k)=>{const a=(k+1)*Math.PI/6,x=200+155*Math.sin(a),y=200-155*Math.cos(a);
+return `<g class="g" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="33" fill="none" stroke="#7a3a5c" stroke-width="2" stroke-dasharray="4 5"/><g class="full"><circle r="36" fill="url(#gr)"/><ellipse cx="-13" cy="-16" rx="8" ry="5" fill="#fff" opacity=".6" transform="rotate(-35 -13 -16)"/></g><text class="n" y="7">${k+1}</text></g>`}).join('');
+const G=[...document.querySelectorAll('.g')];
+function ring(){if(!ac||ac.state!=='running')return;const t=ac.currentTime;
+[[1,.35,2.8],[2,.2,2],[2.4,.14,1.6],[3,.1,1.1],[4.2,.06,.7]].forEach(([m,v,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=262*m;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)})}
+function when(){const d=new Date(at);$('when').textContent='First chime on your clock: '+d.toLocaleString([],{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}
+function show(big,sub,word){const k=big+sub;if(k===key)return;key=k;$('big').textContent=big;$('big').className=word?'word':'';$('sub').textContent=sub}
+function tick(){const now=Date.now();
+if(trial&&(now>trial+12*GAP+5000||(at>now&&at-now<15000))){trial=0;last=0}
+const t=trial||at,d=t-now,n=d>0?0:Math.min(12,Math.floor(-d/GAP)+1),done=-d>=12*GAP;
+G.forEach((g,i)=>g.classList.toggle('gone',i<n));
+if(n!==last){if(n>last&&!done){ring();$('live').textContent='Grape '+n}last=n}
+$('try').textContent=trial?'Stop practice':'Practice round';
+if(done)show(trial?'Ready!':'Feliz 2027',trial?'That was all 12':'Happy New Year',1);
+else if(n)show(String(n),n===12?'Last grape!':'Eat grape '+n);
+else{const s=Math.ceil(d/1000),p=x=>String(x).padStart(2,'0'),h=Math.floor(s/3600);
+show(s<=60?String(s):(h?h+':':'')+p(Math.floor(s/60)%60)+':'+p(s%60),trial?'Practice starts':s<=60?'Grapes in hand':'until the first grape')}}
+$('zone').onchange=e=>{at=Z[e.target.value][1];trial=0;const n=at-Date.now();last=n>0?0:Math.min(12,Math.floor(-n/GAP)+1);try{localStorage.setItem('zone',e.target.value)}catch{}when();tick()};
+try{const s=localStorage.getItem('zone');if(Z[s]){$('zone').value=s;at=Z[s][1]}}catch{}
+if(at<Date.now())last=Math.min(12,Math.floor((Date.now()-at)/GAP)+1);
+async function sound(on){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();await(on?ac.resume():ac.suspend());try{if(on)await navigator.wakeLock?.request('screen')}catch{}}catch{}
+const y=ac?.state==='running';$('bell').setAttribute('aria-pressed',y);$('bell').textContent=y?'Bells are on':'Turn on bells'}
+$('bell').onclick=async()=>{const on=$('bell').getAttribute('aria-pressed')!=='true';await sound(on);if(on)ring()};
+$('try').onclick=()=>{if(trial){trial=0;const n=at-Date.now();last=n>0?0:12}else{trial=Date.now()+5000;last=0;sound(true)}tick()};
+if(document.fullscreenEnabled){$('fs').hidden=false;$('fs').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{$('fs').hidden=true})}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if($('bell').getAttribute('aria-pressed')==='true')sound(true);tick()}});
+when();tick();setInterval(tick,100);
+}
+</script>
+</body>
+</html>
