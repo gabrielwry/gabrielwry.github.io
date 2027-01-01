@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>Twelve grapes countdown</title>
-<meta name="claude:search" content="A live New Year's Eve countdown for the twelve grapes tradition (las doce uvas). Twelve green grapes form a clock face; at midnight a bell chimes twelve times and one grape disappears per chime. Visitors pick whose midnight to follow, turn on bells and run a practice round. Deep wine background with glowing green grapes.">
+<meta name="claude:search" content="A live New Year's Eve countdown for the twelve grapes tradition (las doce uvas). A four-step welcome asks for time zone, red or green grapes, chime pace and bell tone; the grape color themes the page. Twelve grapes form a clock face, and at midnight a bell chimes as each grape disappears. Has a practice round and a full screen clock.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Limelight&family=Figtree:wght@400;600;700&display=swap">
 <style>
-:root{--bg:#3b0a26;--deep:#2a061b;--ink:#fff3ec;--grape:#b9d94a;--pink:#ff7d9c}
+:root{--bg:#12381f;--deep:#0a2212;--ink:#f7fbe9;--pink:#8fd6a4;--g1:#e6f493;--g2:#b9d94a;--g3:#769c27;--num:#2c3d0a;--dash:#4f8060;--low:#b9d94a;--onlow:#1c2b08;--m1:#2e7048;--m2:#4c9166}
+:root[data-grape=red]{--bg:#3b0a26;--deep:#2a061b;--ink:#fff3ec;--pink:#ff8fa8;--g1:#ff9db0;--g2:#c92a56;--g3:#74103a;--num:#fff3ec;--dash:#7a3a5c;--low:#a81d48;--onlow:#fff3ec;--m1:#8f2a54;--m2:#b34a73}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;color-scheme:dark;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:Limelight,Georgia,serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
@@ -30,11 +31,11 @@ h1{font-size:clamp(34px,5vw,52px)}
 .dial svg{display:block;width:100%;height:100%}
 .mid{position:absolute;inset:21%;display:grid;place-content:center;text-align:center}
 #big{font:700 12cqw/1 Figtree,system-ui,sans-serif;font-variant-numeric:tabular-nums}
-#big.word{font:400 13cqw/1 Limelight,Georgia,serif}
+#big.word{font:400 11cqw/1 Limelight,Georgia,serif}
 #sub{font-size:max(14px,3.6cqw);line-height:1.3;margin-top:8px}
 .g .full{transition:opacity .5s,transform .5s;transform-box:fill-box;transform-origin:center}
 .g.gone .full{opacity:0;transform:scale(.3)}
-.g .n{fill:#33450d;font:700 19px Figtree,system-ui,sans-serif;text-anchor:middle}
+.g .n{fill:var(--num);font:700 19px Figtree,system-ui,sans-serif;text-anchor:middle}
 .g.gone .n{fill:var(--ink)}
 @media(max-width:640px){.top{grid-template-columns:minmax(0,1fr)}#stage{order:-1}.dial{width:min(100%,56vh)}}
 #out,#mb{display:none}
@@ -51,21 +52,20 @@ h1{font-size:clamp(34px,5vw,52px)}
 <section class="band"><div class="in top">
 <div>
 <h1>Twelve grapes at midnight</h1>
-<p>Get 12 grapes ready. At midnight the bell rings 12 times, 3 seconds apart. Eat one grape per chime and make a wish on each.</p>
+<p>Get 12 grapes ready. At midnight the bell rings 12 times, <span id="pace"></span> seconds apart. Eat one grape per chime and make a wish on each.</p>
 <div class="ctl">
-<label for="zone">Follow midnight in</label>
-<select id="zone"></select>
 <div class="row">
 <button id="try">Practice round</button>
 <button id="fs">Full screen</button>
+<button id="edit">Change my setup</button>
 </div>
 </div>
 <p id="when"></p>
 </div>
 <div id="stage"><button id="out" aria-label="Exit full screen"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button><div class="dial">
 <svg viewBox="0 0 400 400" role="img" aria-label="Clock face made of twelve grapes">
-<defs><radialGradient id="gr" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#e3f28c"/><stop offset=".55" stop-color="#b9d94a"/><stop offset="1" stop-color="#7da32b"/></radialGradient></defs>
-<circle cx="200" cy="200" r="198" fill="#2a061b"/><circle cx="200" cy="200" r="112" fill="#3b0a26"/>
+<defs><radialGradient id="gr" cx=".35" cy=".3" r=".8"><stop offset="0" style="stop-color:var(--g1)"/><stop offset=".55" style="stop-color:var(--g2)"/><stop offset="1" style="stop-color:var(--g3)"/></radialGradient></defs>
+<circle cx="200" cy="200" r="198" fill="var(--deep)"/><circle cx="200" cy="200" r="112" fill="var(--bg)"/>
 <g id="grapes"></g></svg>
 <div class="mid"><button id="mb" class="ring" aria-pressed="false" aria-label="Midnight bell sound"></button><div id="big"></div><div id="sub"></div></div>
 </div></div>
@@ -74,15 +74,15 @@ h1{font-size:clamp(34px,5vw,52px)}
 
 <style>
 .ringer{background:var(--pink);padding:0}
-#bell{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px clamp(20px,6vw,72px);width:100%;border:0;border-radius:0;color:#2a061b;padding:clamp(24px,4vw,44px) 16px;text-align:left}
-#bell:focus-visible{outline-color:#2a061b;outline-offset:-8px}
+#bell{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px clamp(20px,6vw,72px);width:100%;border:0;border-radius:0;color:var(--deep);padding:clamp(24px,4vw,44px) 16px;text-align:left}
+#bell:focus-visible{outline-color:var(--deep);outline-offset:-8px}
 #bell svg{width:clamp(180px,30vw,240px);height:auto;overflow:visible;flex:none}
 #bell span{display:block;flex:0 1 380px}
 #bell b{display:block;font:400 clamp(34px,5vw,52px)/1.05 Limelight,Georgia,serif;text-wrap:balance}
 #bell i{display:block;font:400 17px/1.5 Figtree,system-ui,sans-serif;margin-top:10px}
 .bod,.clap{transform-origin:100px 26px}
 .bod{animation:nudge 3s ease-in-out infinite}
-.metal{fill:#8f2a54;transition:fill .4s}.lite{fill:#b34a73;transition:fill .4s}
+.metal{fill:var(--m1);transition:fill .4s}.lite{fill:var(--m2);transition:fill .4s}
 .wave{fill:none;stroke:currentColor;stroke-width:7;stroke-linecap:round;opacity:0;transition:opacity .3s}
 .ring[aria-pressed=true] .metal{fill:#ffd34d}.ring[aria-pressed=true] .lite{fill:#ffedab}
 .ring[aria-pressed=true] .wave{opacity:1}
@@ -111,7 +111,7 @@ h1{font-size:clamp(34px,5vw,52px)}
 </button></section>
 
 <style>
-.low{background:var(--grape);color:#23300a}
+.low{background:var(--low);color:var(--onlow)}
 .low h2{font-size:clamp(28px,4vw,40px);margin-bottom:18px}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:20px 36px}
 .cols b{display:block;font-size:20px;line-height:1.25;margin-bottom:4px}
@@ -122,44 +122,96 @@ h1{font-size:clamp(34px,5vw,52px)}
 <div class="cols">
 <div><b>Pick small, seedless grapes</b>Twelve per person, washed, stems off, in a cup you can reach.</div>
 <div><b>Turn on the bell early</b>Tap the big bell above, turn your volume up and keep this page open with the screen on.</div>
-<div><b>Practice once</b>The practice round gives you 5 seconds, then all 12 chimes in about 36 seconds.</div>
+<div><b>Practice once</b>The practice round gives you 5 seconds, then all 12 chimes in about <span id="total"></span> seconds.</div>
 <div><b>Know the story</b>Las doce uvas is a Spanish tradition: one grape for luck in each month of the new year.</div>
 </div></div></section>
 <section class="band warn"><div class="in"><p><b>Whole grapes are a choking risk.</b> Cut them lengthwise into quarters for young children, and sit with them while they eat. Anyone who has trouble swallowing should skip the race. Chew and swallow each one before the next; finishing late still counts.</p></div></section>
 </main>
+<style>
+#wiz{position:fixed;inset:0;z-index:20;overflow-y:auto;background:var(--bg);display:grid;grid-template-rows:auto 1fr auto;gap:20px;padding:max(16px,env(safe-area-inset-top)) max(5vw,16px) max(16px,env(safe-area-inset-bottom));transition:background .4s}
+#wiz[hidden]{display:none}
+#wiz>*{width:100%;max-width:760px;margin-inline:auto}
+.prog{display:flex;align-items:center;gap:8px;min-height:48px}
+.prog svg{width:22px;height:22px;flex:none}.prog circle{fill:none;stroke:var(--ink);stroke-width:2;opacity:.5}
+.prog .on circle{fill:var(--g2);stroke:var(--g1);opacity:1}
+.prog span{margin-left:6px;flex:1}
+#skip{border:0;text-decoration:underline;text-underline-offset:4px;padding:0 8px}
+#wiz>div:nth-child(2){align-self:center}.step{text-align:center}.step[hidden]{display:none}
+.step h2{font-size:clamp(32px,6vw,50px);outline:0}
+.step>p{margin:12px auto 0;max-width:46ch}
+.opts{display:grid;gap:12px;margin-top:24px}
+.opts button{border-radius:22px;padding:16px;background:var(--deep);border:2px solid transparent;font-weight:400;line-height:1.4}
+.opts b{display:block;font-size:20px;line-height:1.2;margin-bottom:3px}
+.opts button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.three{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.two .bunch{display:block;width:min(100%,24vh);margin:0 auto 10px}
+.two .ico{display:block;width:72px;height:72px;margin:0 auto 6px;overflow:visible}
+.ico .metal{fill:#ffd34d}.ico .lite{fill:#ffedab}.ico .bod{animation:none}
+.sw .bod{animation:swing 2.4s ease-out}.sw .clap{animation:clap 2.4s ease-out}
+.dot{display:block;width:44px;height:44px;margin:2px auto 12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--g1),var(--g2) 55%,var(--g3));animation:eat var(--s) linear infinite}
+@keyframes eat{0%{transform:scale(1.25)}14%{transform:scale(1)}85%{transform:scale(1);opacity:1}94%{transform:scale(.3);opacity:0}100%{transform:scale(1.25);opacity:1}}
+#zone{width:min(100%,440px);min-height:60px;font-size:19px;border-radius:30px;margin-top:26px}
+#left{font-weight:700;font-variant-numeric:tabular-nums}
+.nav{display:flex;gap:12px;justify-content:center}
+.nav button{flex:0 1 220px;min-height:56px;border-radius:28px;font-size:18px}
+#next{background:var(--ink);color:var(--deep)}
+@media(max-width:460px){.three button{display:grid;grid-template-columns:44px 1fr;column-gap:16px;text-align:left;align-items:center}.three .dot{margin:0}}
+</style>
+<section id="wiz" role="dialog" aria-modal="true" aria-label="Set up your countdown" hidden>
+<div class="prog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/></svg><span id="stepno"></span><button id="skip">Skip</button></div>
+<div>
+<div class="step"><h2 tabindex="-1">Where are you tonight?</h2><p>We set this from your device. Change it to follow midnight somewhere else.</p><select id="zone" aria-label="City for midnight"></select><p id="left"></p></div>
+<div class="step" hidden><h2 tabindex="-1">What color are your grapes?</h2><p>Your countdown will match them.</p><div class="opts two" id="oc"></div></div>
+<div class="step" hidden><h2 tabindex="-1">How fast will you eat them?</h2><p>This sets the time between chimes. Chew and swallow each grape before the next.</p><div class="opts three" id="os"></div></div>
+<div class="step" hidden><h2 tabindex="-1">Pick your bell</h2><p>Tap one to hear it. Turn your volume up.</p><div class="opts two" id="ot"></div></div>
+</div>
+<div class="nav"><button id="back">Back</button><button id="next">Next</button></div>
+</section>
 <script>
 {
-const $=i=>document.getElementById(i),Z=[
-['New York, Toronto, Miami',Date.UTC(2027,0,1,5)],
-['My own time zone',+new Date(2027,0,1)],
-['London, Lisbon',Date.UTC(2027,0,1,0)],
-['São Paulo, Buenos Aires',Date.UTC(2027,0,1,3)],
-['San Juan, Santo Domingo',Date.UTC(2027,0,1,4)],
-['Chicago, Mexico City',Date.UTC(2027,0,1,6)],
-['Denver',Date.UTC(2027,0,1,7)],
-['Los Angeles, Tijuana',Date.UTC(2027,0,1,8)]];
-const GAP=3000;let at=Z[0][1],trial=0,last=0,key='',ac;
-$('zone').innerHTML=Z.map((z,i)=>`<option value="${i}">${z[0]}</option>`).join('');
+const $=i=>document.getElementById(i);
+const CITY=[['Honolulu','Pacific/Honolulu'],['Anchorage','America/Anchorage'],['Los Angeles','America/Los_Angeles'],['Phoenix','America/Phoenix'],['Denver','America/Denver'],['Mexico City','America/Mexico_City'],['Chicago','America/Chicago'],['Bogotá','America/Bogota'],['Lima','America/Lima'],['New York','America/New_York'],['Toronto','America/Toronto'],['Caracas','America/Caracas'],['San Juan','America/Puerto_Rico'],['Santo Domingo','America/Santo_Domingo'],['Santiago','America/Santiago'],['Buenos Aires','America/Argentina/Buenos_Aires'],['São Paulo','America/Sao_Paulo'],['Lisbon','Europe/Lisbon'],['London','Europe/London'],['Madrid','Europe/Madrid'],['Paris','Europe/Paris'],['Lagos','Africa/Lagos'],['Cairo','Africa/Cairo'],['Istanbul','Europe/Istanbul'],['Dubai','Asia/Dubai'],['Mumbai','Asia/Kolkata'],['Singapore','Asia/Singapore'],['Manila','Asia/Manila'],['Shanghai','Asia/Shanghai'],['Tokyo','Asia/Tokyo'],['Sydney','Australia/Sydney'],['Auckland','Pacific/Auckland']];
+const PACE=[[3,'Classic','The traditional pace'],[5,'Relaxed','Room to chew'],[8,'Slow','Good for families']];
+// [name, note, about, thud, partials [ratio, level, seconds]]
+const TONE={
+tower:['Tower','Deep and heavy',156,.6,[[.5,.5,7],[1,.55,5],[1.2,.42,4],[1.5,.2,2.8],[2,.5,2.6],[2.52,.16,1.6],[3,.2,1.3],[4.05,.13,.8],[5.4,.07,.45]]],
+cathedral:['Cathedral','Lower and longer',110,.7,[[.5,.5,8],[1,.6,6.5],[1.19,.45,5.5],[1.5,.25,4],[2,.6,3.6],[2.5,.25,2.2],[3,.28,1.7],[4.1,.18,1]]],
+chapel:['Chapel','Bright and clear',330,.35,[[.5,.25,4],[1,.5,3.2],[1.2,.35,2.6],[1.5,.16,1.8],[2,.45,1.7],[3,.16,.9],[4.1,.09,.5]]],
+chime:['Chime','Soft and gentle',587,.05,[[.5,.12,3],[1,.6,3.4],[2.76,.16,1.4],[5.4,.05,.5]]]};
+const mid=tz=>{const g=Date.UTC(2027,0,1),q={};for(const x of new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric'}).formatToParts(g))q[x.type]=+x.value;return g-(Date.UTC(q.year,q.month-1,q.day,q.hour,q.minute)-g)};
+let here='America/New_York';try{here=Intl.DateTimeFormat().resolvedOptions().timeZone||here}catch{}
+if(!CITY.some(c=>c[1]===here)){try{mid(here);CITY.unshift([here.split('/').pop().replace(/_/g,' '),here])}catch{here='America/New_York'}}
+const ok={zone:v=>CITY.some(c=>c[1]===v),grape:v=>v==='red'||v==='green',gap:v=>PACE.some(x=>x[0]===v),tone:v=>Object.hasOwn(TONE,v)};
+const set={zone:here,grape:'green',gap:3,tone:'tower'};let seen=false;
+try{const v=JSON.parse(localStorage.getItem('grapes'));if(v){seen=true;for(const k in ok)if(ok[k](v[k]))set[k]=v[k]}}catch{}
+let GAP=3000,at=0,trial=0,last=0,key='',ac;
+const city=()=>CITY.find(c=>c[1]===set.zone)[0];
+$('zone').innerHTML=CITY.map(c=>`<option value="${c[1]}">${c[0]}${c[1]===here?' (your time zone)':''}${mid(c[1])<Date.now()?', already 2027':''}</option>`).join('');
 $('grapes').innerHTML=Array.from({length:12},(_,k)=>{const a=(k+1)*Math.PI/6,x=200+155*Math.sin(a),y=200-155*Math.cos(a);
-return `<g class="g" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="33" fill="none" stroke="#7a3a5c" stroke-width="2" stroke-dasharray="4 5"/><g class="full"><circle r="36" fill="url(#gr)"/><ellipse cx="-13" cy="-16" rx="8" ry="5" fill="#fff" opacity=".6" transform="rotate(-35 -13 -16)"/></g><text class="n" y="7">${k+1}</text></g>`}).join('');
+return `<g class="g" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="33" fill="none" stroke="var(--dash)" stroke-width="2" stroke-dasharray="4 5"/><g class="full"><circle r="36" fill="url(#gr)"/><ellipse cx="-13" cy="-16" rx="8" ry="5" fill="#fff" opacity=".6" transform="rotate(-35 -13 -16)"/></g><text class="n" y="7">${k+1}</text></g>`}).join('');
 $('mb').append(document.querySelector('#bell svg').cloneNode(true));
 const R=[...document.querySelectorAll('.ring')],G=[...document.querySelectorAll('.g')];
-// Tower bell: tuned partials [ratio, level, seconds], a clapper thud, then echo and stone reverb
-const BELL=[[.5,.5,7],[1,.55,5],[1.2,.42,4],[1.5,.2,2.8],[2,.5,2.6],[2.52,.16,1.6],[3,.2,1.3],[4.05,.13,.8],[5.4,.07,.45]],NOTE=156;
 function tower(c){const inn=c.createGain(),out=c.createGain(),lim=c.createDynamicsCompressor(),L=Math.floor(c.sampleRate*3.2),ir=c.createBuffer(2,L,c.sampleRate);
 for(let h=0;h<2;h++){const d=ir.getChannelData(h);let y=0;for(let i=0;i<L;i++){const u=i/L;y+=(Math.random()*2-1-y)*(.45-.35*u);d[i]=y*(1-u)**3}}
 const rev=c.createConvolver(),wet=c.createGain(),del=c.createDelay(1),fb=c.createGain(),lp=c.createBiquadFilter(),ech=c.createGain();
 rev.buffer=ir;wet.gain.value=.55;del.delayTime.value=.42;fb.gain.value=.3;lp.type='lowpass';lp.frequency.value=1100;ech.gain.value=.4;
 inn.connect(out);inn.connect(rev).connect(wet).connect(out);inn.connect(del).connect(lp).connect(ech).connect(out);lp.connect(fb).connect(del);ech.connect(rev);
-out.gain.value=.5;lim.threshold.value=-10;lim.ratio.value=12;lim.attack.value=.004;lim.release.value=.3;out.connect(lim).connect(c.destination);return inn}
-function strike(c,bus,t){for(const [m,v,d] of BELL)for(const w of [-.6,.6]){const o=c.createOscillator(),g=c.createGain();o.frequency.value=NOTE*m+w*Math.min(m,2);
+out.gain.value=.42;lim.threshold.value=-10;lim.ratio.value=12;lim.attack.value=.004;lim.release.value=.3;out.connect(lim).connect(c.destination);return inn}
+function strike(c,bus,t,tone){const [,,NOTE,thud,BELL]=TONE[tone];for(const [m,v,d] of BELL)for(const w of [-.6,.6]){const o=c.createOscillator(),g=c.createGain();o.frequency.value=NOTE*m+w*Math.min(m,2);
 g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v/2,t+(m<1?.05:.006));g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(bus);o.start(t);o.stop(t+d+.05)}
 const n=Math.floor(c.sampleRate*.09),b=c.createBuffer(1,n,c.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*(1-i/n)**4;
-const k=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();k.buffer=b;f.type='bandpass';f.frequency.value=900;f.Q.value=.7;g.gain.value=.6;k.connect(f).connect(g).connect(bus);k.start(t)}
-let bus;
-function ring(){if(!ac||ac.state!=='running')return;bus=bus||tower(ac);strike(ac,bus,ac.currentTime+.01)}
+const k=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();k.buffer=b;f.type='bandpass';f.frequency.value=900;f.Q.value=.7;g.gain.value=thud;k.connect(f).connect(g).connect(bus);k.start(t)}
+let bus,voice;
+function ring(solo){if(!ac||ac.state!=='running')return;bus=bus||tower(ac);const t=ac.currentTime;
+if(solo&&voice)voice.gain.setTargetAtTime(0,t,.08);
+voice=ac.createGain();voice.connect(bus);strike(ac,voice,t+.01,set.tone)}
 function swing(){for(const b of R){b.classList.remove('swing');void b.offsetWidth;b.classList.add('swing')}}
-function when(){const d=new Date(at);$('when').textContent='First chime on your clock: '+d.toLocaleString([],{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}
+function when(){$('when').textContent='Following midnight in '+city()+'. First chime on your clock: '+new Date(at).toLocaleString([],{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}
+function resync(){const n=(trial||at)-Date.now();last=n>0?0:Math.min(12,Math.floor(-n/GAP)+1)}
+function apply(){at=mid(set.zone);GAP=set.gap*1000;document.documentElement.dataset.grape=set.grape;$('zone').value=set.zone;$('pace').textContent=set.gap;$('total').textContent=set.gap*12;
+document.querySelectorAll('.opts button').forEach(b=>b.setAttribute('aria-pressed',String(set[b.dataset.k])===b.dataset.v));resync();when()}
+function save(){try{localStorage.setItem('grapes',JSON.stringify(set))}catch{}}
 function show(big,sub,word){const k=big+sub;if(k===key)return;key=k;$('big').textContent=big;$('big').className=word?'word':'';$('sub').textContent=sub}
 function tick(){const now=Date.now();
 if(trial&&(now>trial+12*GAP+5000||(at>now&&at-now<15000))){trial=0;last=0}
@@ -171,15 +223,12 @@ if(done)show(trial?'Ready!':'Feliz 2027',trial?'That was all 12':'Happy New Year
 else if(n)show(String(n),n===12?'Last grape!':'Eat grape '+n);
 else{const s=Math.ceil(d/1000),p=x=>String(x).padStart(2,'0'),h=Math.floor(s/3600);
 show(s<=60?String(s):(h?h+':':'')+p(Math.floor(s/60)%60)+':'+p(s%60),trial?'Practice starts':s<=60?'Grapes in hand':'until the first grape')}}
-$('zone').onchange=e=>{at=Z[e.target.value][1];trial=0;const n=at-Date.now();last=n>0?0:Math.min(12,Math.floor(-n/GAP)+1);try{localStorage.setItem('zone',e.target.value)}catch{}when();tick()};
-try{const s=localStorage.getItem('zone');if(Z[s]){$('zone').value=s;at=Z[s][1]}}catch{}
-if(at<Date.now())last=Math.min(12,Math.floor((Date.now()-at)/GAP)+1);
 async function sound(on){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();await(on?ac.resume():ac.suspend());try{if(on)await navigator.wakeLock?.request('screen')}catch{}}catch{}
 const y=ac?.state==='running';R.forEach(b=>b.setAttribute('aria-pressed',y));$('bt').textContent=y?'The bell is on':'Turn on the bell';
 $('bs').textContent=y?'Keep this page open and your volume up. Tap again to turn it off.':on?'Your browser blocked the sound. Tap the bell to try again.':'Tap it now so you hear all 12 chimes at midnight.'}
 const tap=async()=>{const on=$('bell').getAttribute('aria-pressed')!=='true';await sound(on);if(on&&ac?.state==='running'){ring();swing()}else R.forEach(b=>b.classList.remove('swing'))};
 R.forEach(b=>b.onclick=tap);
-$('try').onclick=()=>{if(trial){trial=0;const n=at-Date.now();last=n>0?0:12}else{trial=Date.now()+5000;last=0;sound(true)}tick()};
+$('try').onclick=()=>{if(trial){trial=0;resync()}else{trial=Date.now()+5000;last=0;sound(true)}tick()};
 const isFull=()=>$('stage').classList.contains('full');
 function full(on){if(on===isFull())return;$('stage').classList.toggle('full',on);document.body.style.overflow=on?'hidden':'';
 document.querySelectorAll('.top>div:first-child,.ringer,.low,.warn').forEach(e=>e.inert=on);$(on?'out':'fs').focus({preventScroll:true});
@@ -188,7 +237,28 @@ $('fs').onclick=()=>full(true);$('out').onclick=()=>full(false);
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)full(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')full(false)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if($('bell').getAttribute('aria-pressed')==='true')sound(true);tick()}});
-when();tick();setInterval(tick,100);
+// welcome steps
+const bunch=c=>{const id='b'+c,[a,b,d]=c==='red'?['#ff9db0','#c92a56','#74103a']:['#e6f493','#b9d94a','#769c27'];
+const pts=[[34,62],[62,56],[90,56],[118,62],[46,86],[76,82],[106,86],[60,110],[91,110],[76,134]];
+return `<svg class="bunch" viewBox="0 0 152 162" aria-hidden="true"><defs><radialGradient id="${id}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${a}"/><stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${d}"/></radialGradient></defs><path d="M76 56C74 38 78 24 90 10" fill="none" stroke="#a9794a" stroke-width="7" stroke-linecap="round"/><path d="M78 34C58 6 30 8 16 22c8 2 8 8 6 14 10-2 14 2 16 8 12-8 26-6 40-10z" fill="#5fa544"/>${pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="18" fill="url(#${id})"/><ellipse cx="${x-7}" cy="${y-8}" rx="4" ry="2.6" fill="#fff" opacity=".6" transform="rotate(-35 ${x-7} ${y-8})"/>`).join('')}</svg>`};
+const opt=(k,v,h)=>`<button data-k="${k}" data-v="${v}" aria-pressed="false">${h}</button>`;
+$('oc').innerHTML=opt('grape','red',bunch('red')+'<b>Red</b>')+opt('grape','green',bunch('green')+'<b>Green</b>');
+$('os').innerHTML=PACE.map(([n,t,d])=>opt('gap',n,`<span class="dot" style="--s:${n}s"></span><span><b>${t}</b>${d}. One every ${n} seconds.</span>`)).join('');
+$('ot').innerHTML=Object.entries(TONE).map(([k,t])=>opt('tone',k,`<b>${t[0]}</b>${t[1]}`)).join('');
+document.querySelectorAll('#ot button').forEach(b=>{const v=document.querySelector('#bell svg').cloneNode(true);v.setAttribute('class','ico');v.querySelectorAll('.wave').forEach(w=>w.remove());b.prepend(v)});
+const S=[...document.querySelectorAll('.step')],P=[...document.querySelectorAll('.prog svg')],M=document.querySelector('main');let step=0;
+function go(n){step=n;S.forEach((e,i)=>e.hidden=i!==n);P.forEach((e,i)=>e.classList.toggle('on',i<=n));$('stepno').textContent=`Step ${n+1} of 4`;
+$('back').style.visibility=n?'visible':'hidden';$('next').textContent=n===3?'Start':'Next';$('wiz').scrollTop=0;S[n].querySelector('h2').focus({preventScroll:true})}
+function open(){trial=0;$('skip').textContent=seen?'Close':'Skip';$('wiz').hidden=false;M.inert=true;document.body.style.overflow='hidden';go(0)}
+function close(){if($('wiz').hidden)return;$('wiz').hidden=true;M.inert=false;document.body.style.overflow='';seen=true;save();resync();scrollTo(0,0);$('edit').focus({preventScroll:true})}
+document.querySelectorAll('.opts button').forEach(b=>b.onclick=async()=>{const k=b.dataset.k;set[k]=k==='gap'?+b.dataset.v:b.dataset.v;apply();
+if(k==='tone'){await sound(true);ring(true);b.classList.remove('sw');void b.offsetWidth;b.classList.add('sw')}});
+$('zone').onchange=e=>{set.zone=e.target.value;apply();left()};
+function left(){if($('wiz').hidden)return;const d=at-Date.now();if(d>0&&d<10000)return close();
+const m=Math.ceil(d/60000);$('left').textContent=d<=0?'It is already 2027 there. Pick another city to join its midnight.':`Midnight in ${city()} is ${m>=60?Math.floor(m/60)+' h ':''}${m%60} min away`}
+$('back').onclick=()=>go(step-1);$('skip').onclick=close;$('edit').onclick=open;
+$('next').onclick=()=>{if(step<3)go(step+1);else{sound(true);close()}};
+apply();tick();left();setInterval(tick,100);setInterval(left,1000);if(!seen&&!(at-Date.now()<10000&&at-Date.now()>-12*GAP)){open();left()}
 }
 </script>
 </body>
